@@ -13,7 +13,8 @@ export type ErrorCode =
   | 'CART_CHANGED'
   | 'ACK_REQUIRED'
   | 'OVER_MAX_TOTAL'
-  | 'NOT_CANCELLABLE';
+  | 'NOT_CANCELLABLE'
+  | 'EMAIL_TAKEN';
 
 /** A broken business rule. REST and MCP adapters turn this into a response; `hint` says how to fix it. */
 export class DomainError extends Error {

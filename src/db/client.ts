@@ -14,6 +14,11 @@ function makeDb() {
 
 const globalForDb = globalThis as unknown as { __db?: Db };
 
+/** Tests only: swap in an in-process database. */
+export function setDbForTests(db: unknown) {
+  globalForDb.__db = db as Db;
+}
+
 /** Lazy so that importing this file (for example during `next build`) never needs the env var. */
 export function getDb(): Db {
   if (!globalForDb.__db) globalForDb.__db = makeDb();

@@ -175,7 +175,7 @@ No worker. `statusAt(order, now)` derives the state from `placed_at` using simul
 Ask vs act rule: ask when a missing slot changes the outcome and has no safe default from the profile (no food signal at all, a reference with nothing to refer to, a restaurant name that does not resolve, two materially different readings); act when diet, allergens, city and budget settle it. One question per turn.
 
 ## Auth
-- Web: email and password hashed with argon2id (or bcrypt), session in an httpOnly, secure, sameSite=lax cookie signed with `SESSION_SECRET`.
+- Web: email and password hashed using Node.js built-in `crypto.scrypt` with a unique random salt. Only the derived hash and salt are stored. Sessions use an httpOnly, secure, sameSite=lax cookie signed with `SESSION_SECRET`.
 - MCP: `Authorization: Bearer <opaque token>`; `sha256(token)` looked up in `api_tokens`; resolves to a `userId` placed in the tool context. Tokens are shown once.
 - `POST /api/eval/token`: creates a fresh user from `{diet, allergens, city, budget}` (validated, normalised), returns `{token}`. Controlled by `EVAL_TOKEN_ENABLED`, rate limited, users flagged `is_eval`.
 

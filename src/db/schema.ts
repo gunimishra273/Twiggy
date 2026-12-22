@@ -97,3 +97,10 @@ export const orders = pgTable('orders', {
   placedAt: ts('placed_at').notNull().defaultNow(),
   cancelledAt: ts('cancelled_at'),
 }, (t) => [index('orders_user_placed_idx').on(t.userId, t.placedAt)]);
+
+/** Fixed-window counters. In the database because serverless instances do not share memory. */
+export const rateLimits = pgTable('rate_limits', {
+  key: text('key').primaryKey(),
+  windowStart: ts('window_start').notNull(),
+  count: integer('count').notNull(),
+});
