@@ -9,7 +9,10 @@ export function fail(status: number, code: string, message: string, headers?: He
 export const unauthorized = () => fail(401, 'UNAUTHORIZED', 'Please log in');
 
 export function errorResponse(error: unknown): Response {
-  if (error instanceof DomainError) return fail(STATUS[error.code] ?? 409, error.code, error.message);
+  if (error instanceof DomainError) {
+    const { code, message, hint } = error;
+    return Response.json({ error: { code, message, hint } }, { status: STATUS[code] ?? 409 });
+  }
   console.error(error instanceof Error ? error.message : 'unknown error');
   return fail(500, 'INTERNAL', 'Something went wrong');
 }
