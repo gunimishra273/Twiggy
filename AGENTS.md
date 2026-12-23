@@ -38,11 +38,11 @@ Verify package names and APIs against current docs before using them; do not gue
 | Cart | One restaurant, one city, per user. Adding from another restaurant fails with `OTHER_RESTAURANT_IN_CART`. |
 | Closed | `is_open=false` blocks add, preview and place. `ENFORCE_HOURS=true` additionally checks `open_hours` in IST (supports ranges crossing midnight). Default false. |
 | Extra approval | If total > 2000 or total > profile budget, `place_order` also needs `high_value_ack: true`. Genie sets it only after a second explicit user confirmation. |
-| Lifecycle | PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED. Computed from `placed_at`; no background worker. Cancel only in PLACED or ACCEPTED. |
+| Lifecycle | PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY, DELIVERED. ACCEPTED at 2 simulated minutes, PREPARING at 8, OUT_FOR_DELIVERY when cooked, DELIVERED at prep + travel ETA. Computed from `placed_at`; no background worker. Cancel only in PLACED or ACCEPTED. |
 | Duplicate dish names | A restaurant can list the same dish name several times at different prices. Always use dish ids; never match by name. |
 
 ## Environment variables
-`DATABASE_URL`, `SESSION_SECRET`, `GOOGLE_GENERATIVE_AI_API_KEY`, `GROQ_API_KEY` (optional), `GENIE_MODEL`, `GENIE_FALLBACK_MODEL`, `EVAL_TOKEN_ENABLED` (default true), `SIM_SECONDS_PER_MINUTE` (default 6), `ENFORCE_HOURS` (default false), `APP_URL`.
+`DATABASE_URL`, `SESSION_SECRET`, `GOOGLE_GENERATIVE_AI_API_KEY`, `GROQ_API_KEY` (optional), `GENIE_MODEL`, `GENIE_FALLBACK_MODEL`, `EVAL_TOKEN_ENABLED` (default true), `SIM_SECONDS_PER_MINUTE` (default 10), `ENFORCE_HOURS` (default false), `APP_URL`.
 
 ## Commands (fill in as the repo matures)
 `npm run dev` ┬╖ `npm test` ┬╖ `npm run db:push` ┬╖ `npm run seed` ┬╖ `npm run evals` ┬╖ `npx @modelcontextprotocol/inspector` (point at `$APP_URL/mcp`, header `Authorization: Bearer <token>`)

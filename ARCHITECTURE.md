@@ -164,7 +164,20 @@ The preview hash also includes the cart revision number and delivery address, pr
 Menus and searches hide unsafe dishes by default and report how many were hidden and why, so a polite model does not waste calls and a careless one still cannot add them.
 
 ## Order simulator
-No worker. `statusAt(order, now)` derives the state from `placed_at` using simulated minutes: ACCEPTED at 1, PREPARING at 2, OUT_FOR_DELIVERY at 2 + prep, DELIVERED at 2 + prep + travel. Real time = simulated minutes x `SIM_SECONDS_PER_MINUTE` (default 6, so a 37 min ETA delivers in about 4 real minutes). Works on serverless, is deterministic in tests (inject `now`), and `track_order` and the SSE stream use the same function. Cancel is allowed while the status is PLACED or ACCEPTED.
+
+No background worker. `statusAt(order, now)` derives the order state from `placed_at` using simulated minutes:
+
+- `PLACED`: immediately after order placement.
+- `ACCEPTED`: after 2 simulated minutes.
+- `PREPARING`: after 8 simulated minutes.
+- `OUT_FOR_DELIVERY`: when preparation is complete (`prep_minutes`).
+- `DELIVERED`: at the quoted ETA (`prep_minutes + travel_minutes`).
+
+Real seconds = simulated minutes × `SIM_SECONDS_PER_MINUTE` (default 10). At the default speed, acceptance occurs after 20 real seconds and preparation starts after 80 real seconds, leaving approximately 80 seconds to cancel after acceptance.
+
+Order status is deterministic and computed from the clock, making it suitable for serverless deployment. `track_order` and the status SSE stream use the same status calculation. Cancellation is allowed only while the order is `PLACED` or `ACCEPTED`.
+
+The status stream checks for changes once per second and closes after 55 seconds. The browser reconnects to continue receiving updates. At very fast simulator speeds, intermediate stages may be skipped between stream updates.
 
 ## Genie agent loop
 1. `/api/chat` authenticates the web session, loads profile and cart summary and (G2) the last orders.

@@ -1,21 +1,15 @@
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { getDb } from '@/db/client';
-import { cartItems, orders, previews } from '@/db/schema';
-import { lockCart, touchCart, type CartLine } from './cart';
+import { cartItems, orders, previews, restaurants } from '@/db/schema';
+import { lockCart, touchCart } from './cart';
 import { DomainError } from './errors';
 import { needsAck } from './guardrails';
 import { buildSnapshot, cartHash, type Snapshot } from './preview';
 import { getProfile } from './profile';
+import { orderColumns, orderRestaurant, toOrderView, type OrderView } from './order-view';
+import { isCancellable, secondsPerMinute, statusAt } from './status';
 
-export interface PlacedOrder {
-  id: string;
-  status: 'PLACED';
-  restaurantName: string;
-  items: CartLine[];
-  total: number;
-  etaMinutes: number;
-  placedAt: string;
-}
+export type { OrderView };
 
 /**
  * The only way an order is created. It needs a confirmation id that this user received from
@@ -26,7 +20,7 @@ export async function placeOrder(
   confirmationId: string,
   opts: { highValueAck?: boolean } = {},
   now: Date = new Date(),
-): Promise<PlacedOrder> {
+): Promise<OrderView> {
   const profile = await getProfile(userId);
 
   return getDb().transaction(async (tx) => {
@@ -83,20 +77,61 @@ export async function placeOrder(
         addressText: shown.deliverTo.addressText,
         placedAt: now,
       })
-      .returning({ id: orders.id });
+      .returning();
 
     await tx.update(previews).set({ usedAt: now }).where(eq(previews.id, preview.id));
     await tx.delete(cartItems).where(eq(cartItems.cartId, cart.id));
     await touchCart(tx, cart.id, null);
 
-    return {
-      id: order.id,
-      status: 'PLACED',
-      restaurantName: shown.restaurantName,
-      items: shown.items,
-      total: shown.total,
-      etaMinutes: shown.prepMinutes + shown.travelMinutes,
-      placedAt: now.toISOString(),
-    };
+    return toOrderView({ order, restaurantName: shown.restaurantName }, now);
   });
+}
+
+// Postgres raises an error on a malformed uuid, and agents do send junk ids.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const notFound = () => new DomainError('NOT_FOUND', 'No such order', 'Call track_order without an id for the latest one');
+
+/** One of this user's orders, or their latest when no id is given. */
+export async function trackOrder(userId: string, orderId?: string, now: Date = new Date()): Promise<OrderView> {
+  if (orderId !== undefined && !UUID.test(orderId)) throw notFound();
+  const mine = eq(orders.userId, userId);
+  const [row] = await getDb()
+    .select(orderColumns)
+    .from(orders)
+    .innerJoin(restaurants, orderRestaurant)
+    .where(orderId ? and(mine, eq(orders.id, orderId)) : mine)
+    .orderBy(desc(orders.placedAt))
+    .limit(1);
+  if (!row) throw notFound();
+  return toOrderView(row, now);
+}
+
+export async function listOrders(userId: string, now: Date = new Date()): Promise<OrderView[]> {
+  const rows = await getDb()
+    .select(orderColumns)
+    .from(orders)
+    .innerJoin(restaurants, orderRestaurant)
+    .where(eq(orders.userId, userId))
+    .orderBy(desc(orders.placedAt))
+    .limit(20);
+  return rows.map((row) => toOrderView(row, now));
+}
+
+export async function cancelOrder(userId: string, orderId: string, now: Date = new Date()): Promise<OrderView> {
+  if (!UUID.test(orderId)) throw notFound();
+  await getDb().transaction(async (tx) => {
+    const [order] = await tx
+      .select()
+      .from(orders)
+      .where(and(eq(orders.id, orderId), eq(orders.userId, userId)))
+      .for('update');
+    if (!order) throw notFound();
+    const status = statusAt(order, now, secondsPerMinute());
+    if (!isCancellable(status)) {
+      throw new DomainError('NOT_CANCELLABLE', `This order is ${status} and can no longer be cancelled`);
+    }
+    await tx.update(orders).set({ cancelledAt: now }).where(eq(orders.id, order.id));
+  });
+  return trackOrder(userId, orderId, now);
 }
