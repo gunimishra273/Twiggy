@@ -60,6 +60,8 @@ export const carts = pgTable('carts', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id').notNull().unique().references(() => users.id, { onDelete: 'cascade' }),
   restaurantId: text('restaurant_id').references(() => restaurants.id),
+  /** Goes up on every change. Part of the preview hash, so a rebuilt cart cannot reuse an old confirmation. */
+  revision: integer('revision').notNull().default(0),
   updatedAt: ts('updated_at').notNull().defaultNow(),
 });
 
@@ -94,6 +96,7 @@ export const orders = pgTable('orders', {
   travelMinutes: integer('travel_minutes').notNull(),
   destLat: doublePrecision('dest_lat').notNull(),
   destLng: doublePrecision('dest_lng').notNull(),
+  addressText: text('address_text').notNull().default(''),
   placedAt: ts('placed_at').notNull().defaultNow(),
   cancelledAt: ts('cancelled_at'),
 }, (t) => [index('orders_user_placed_idx').on(t.userId, t.placedAt)]);

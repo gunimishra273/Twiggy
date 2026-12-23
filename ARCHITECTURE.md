@@ -145,6 +145,8 @@ sequenceDiagram
 
 The id is a capability: a random token that proves a specific cart (hash of restaurant, dish ids, quantities, prices) was shown to this user. An LLM cannot guess it, cannot reuse it after the cart changes, and an injected sentence cannot create it.
 
+The preview hash also includes the cart revision number and delivery address, preventing an older confirmation from being reused even if the cart is emptied and rebuilt with identical contents within the 10-minute expiry window.
+
 **What the id does not prove:** that a human said yes. An outside agent can still call `preview_order` and `place_order` back to back. We cannot control other clients, so: (1) tool descriptions state that the user must approve between the two calls; (2) `place_order` carries a destructive annotation so clients prompt for approval; (3) in Genie the LLM is not given `place_order` at all, see below.
 
 ## Guardrail layers

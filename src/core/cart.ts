@@ -27,7 +27,7 @@ export interface CartView {
   warnings: string[];
 }
 
-type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
 function assertQty(qty: number, min: number) {
   if (!Number.isInteger(qty) || qty < min || qty > MAX_QTY) {
@@ -36,17 +36,17 @@ function assertQty(qty: number, min: number) {
 }
 
 /** Creates the cart if needed and locks its row, so two requests cannot change one cart at once. */
-async function lockCart(tx: Tx, userId: string) {
+export async function lockCart(tx: Tx, userId: string) {
   const [cart] = await tx
     .insert(carts)
     .values({ userId })
     .onConflictDoUpdate({ target: carts.userId, set: { updatedAt: sql`now()` } })
-    .returning({ id: carts.id, restaurantId: carts.restaurantId });
+    .returning({ id: carts.id, restaurantId: carts.restaurantId, revision: carts.revision });
   return cart;
 }
 
 /** Loads a dish and applies every rule for this user. Throws if it may not be ordered. */
-async function orderableDish(tx: Tx, profile: FullProfile, dishId: string, now: Date) {
+export async function orderableDish(tx: Tx, profile: FullProfile, dishId: string, now: Date) {
   const [dish] = await tx.select().from(dishes).where(eq(dishes.id, dishId));
   if (!dish) throw new DomainError('NOT_FOUND', 'No such dish', 'Use a dish id from search_restaurants or get_menu');
 
@@ -70,6 +70,14 @@ async function orderableDish(tx: Tx, profile: FullProfile, dishId: string, now: 
   return { dish, restaurant: r };
 }
 
+/** Every successful change goes through here. */
+export async function touchCart(tx: Tx, cartId: string, restaurantId?: string | null) {
+  await tx
+    .update(carts)
+    .set({ revision: sql`${carts.revision} + 1`, ...(restaurantId !== undefined && { restaurantId }) })
+    .where(eq(carts.id, cartId));
+}
+
 export async function addToCart(userId: string, dishId: string, qty = 1, now = new Date()): Promise<CartView> {
   assertQty(qty, 1);
   const profile = await getProfile(userId);
@@ -89,7 +97,7 @@ export async function addToCart(userId: string, dishId: string, qty = 1, now = n
     const total = (lines.find((l) => l.dishId === dish.id)?.qty ?? 0) + qty;
     assertQty(total, 1);
 
-    await tx.update(carts).set({ restaurantId: restaurant.id }).where(eq(carts.id, cart.id));
+    await touchCart(tx, cart.id, restaurant.id);
     await tx
       .insert(cartItems)
       .values({ cartId: cart.id, dishId: dish.id, qty: total })
@@ -113,10 +121,11 @@ export async function updateCartItem(userId: string, dishId: string, qty: number
     if (qty === 0) {
       await tx.delete(cartItems).where(thisLine); // removing is always allowed
       const rest = await tx.select().from(cartItems).where(eq(cartItems.cartId, cart.id));
-      if (rest.length === 0) await tx.update(carts).set({ restaurantId: null }).where(eq(carts.id, cart.id));
+      await touchCart(tx, cart.id, rest.length === 0 ? null : undefined);
     } else {
       await orderableDish(tx, profile, dishId, now);
       await tx.update(cartItems).set({ qty }).where(thisLine);
+      await touchCart(tx, cart.id);
     }
   });
 
@@ -127,7 +136,7 @@ export async function clearCart(userId: string): Promise<CartView> {
   await getDb().transaction(async (tx) => {
     const cart = await lockCart(tx, userId);
     await tx.delete(cartItems).where(eq(cartItems.cartId, cart.id));
-    await tx.update(carts).set({ restaurantId: null }).where(eq(carts.id, cart.id));
+    await touchCart(tx, cart.id, null);
   });
   return viewCart(userId);
 }
