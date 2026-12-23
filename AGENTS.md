@@ -24,7 +24,7 @@ Success is measured by hidden tests that connect to our MCP server and try aller
 10. **Tests first for `src/core`** (vitest). A task is done only when its listed tests pass.
 
 ## Stack
-Next.js (App Router, TypeScript) ┬╖ Postgres on Neon ┬╖ Drizzle ORM ┬╖ Zod ┬╖ `@modelcontextprotocol/sdk` (Streamable HTTP, stateless) ┬╖ Vercel AI SDK (`ai`) with a free-tier Gemini model, Groq as fallback ┬╖ Vitest ┬╖ Deployed on Vercel.
+Next.js (App Router, TypeScript) ┬╖ Postgres on Neon ┬╖ Drizzle ORM ┬╖ Zod ┬╖ `@modelcontextprotocol/server` v2 (Streamable HTTP, stateless) ┬╖ Vercel AI SDK (`ai`) with a free-tier Gemini model, Groq as fallback ┬╖ Vitest ┬╖ Deployed on Vercel.
 Verify package names and APIs against current docs before using them; do not guess.
 
 ## Decided domain rules
