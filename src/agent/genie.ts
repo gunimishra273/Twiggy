@@ -1,7 +1,8 @@
 import { dynamicTool, isStepCount, jsonSchema, streamText, type LanguageModel, type ToolSet } from 'ai';
+import { getUsuals } from '@/core/history';
 import { getProfile } from '@/core/profile';
 import { needsClarification, spendingLimit } from './clarify';
-import { isAffirmation, isDecline } from './confirm';
+import { isAffirmation, isDecline, isPreviewRequest, isUsualRequest } from './confirm';
 import { connectTools, type ToolOutput } from './mcp-client';
 import { genieModels } from './models';
 import { instructions, type SeenDish } from './prompt';
@@ -111,7 +112,49 @@ export async function* runGenieTurn(args: {
       return;
     }
 
-    // 2. Obvious ambiguity: ask without spending a model call.
+    // 2. "Preview" and "my usual" are fixed actions. The model never gets a chance to change the cart.
+    if (isPreviewRequest(latest) || isUsualRequest(latest)) {
+      let problem = '';
+      if (isUsualRequest(latest)) {
+        const [usual] = await getUsuals(userId);
+        const current = await mcp.call('view_cart');
+        if (!usual) problem = "You haven't ordered before, so I don't have a usual yet. What would you like?";
+        else if ((current.items as unknown[]).length > 0) problem = 'Your cart already has dishes. Empty it first, then ask for your usual again.';
+        else {
+          for (const [i, item] of usual.items.entries()) {
+            const input = { dish_id: item.dishId, quantity: item.qty };
+            yield { type: 'tool', id: `usual${i}`, name: 'add_to_cart', input };
+            const out = await mcp.call('add_to_cart', input);
+            yield { type: 'tool_result', id: `usual${i}`, name: 'add_to_cart', ok: !out.error, output: out };
+            if (out.error) {
+              // Never offer a partial "usual": a changed allergy or closed kitchen stops the whole thing.
+              problem = `I can't repeat that order: ${out.error.message}.`;
+              yield { type: 'cart', cart: await mcp.call('clear_cart') };
+              break;
+            }
+            yield { type: 'cart', cart: out };
+          }
+        }
+      }
+      if (!problem) {
+        yield { type: 'tool', id: 'preview', name: 'preview_order', input: {} };
+        const out = await mcp.call('preview_order');
+        yield { type: 'tool_result', id: 'preview', name: 'preview_order', ok: !out.error, output: out };
+        if (out.error) problem = `${out.error.message}.`;
+        else {
+          const preview = out as unknown as PreviewOut;
+          yield { type: 'preview', preview };
+          yield { type: 'text', text: describePreview(preview, null) };
+          yield { type: 'state', state: { seen: seenBefore, pending: { confirmationId: preview.confirmation_id, total: preview.total } } };
+          return;
+        }
+      }
+      yield { type: 'text', text: problem };
+      yield { type: 'state', state: { seen: seenBefore } };
+      return;
+    }
+
+    // 3. Obvious ambiguity: ask without spending a model call.
     const cart = await mcp.call('view_cart');
     const isEmpty = (cart.items as unknown[]).length === 0;
     const question = needsClarification(latest, isEmpty, messages.length === 1);
@@ -121,9 +164,10 @@ export async function* runGenieTurn(args: {
       return;
     }
 
-    // 3. The model, with every tool except the one that spends money.
+    // 4. The model, with every tool except the one that spends money.
     const profile = await getProfile(userId);
     const limit = spendingLimit(latest);
+    const [usual] = await getUsuals(userId);
     const tools: ToolSet = Object.fromEntries(
       mcp.tools
         .filter((t) => t.name !== 'place_order')
@@ -155,7 +199,7 @@ export async function* runGenieTurn(args: {
       try {
         const result = streamText({
           model,
-          instructions: instructions(profile, cart, seenBefore),
+          instructions: instructions(profile, cart, seenBefore, usual),
           messages: messages.slice(-12),
           tools,
           stopWhen: [

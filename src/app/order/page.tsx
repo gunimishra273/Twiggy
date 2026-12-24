@@ -25,6 +25,7 @@ export default function Order() {
   const [placed, setPlaced] = useState(false);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState('');
+  const [usual, setUsual] = useState('');
   const state = useRef<{ pending?: unknown }>({});
   const stream = useRef<EventSource | null>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -42,8 +43,18 @@ export default function Order() {
         state.current = s.state;
       }
     };
-    restore().catch(() => {});
+    restore()
+      .then(async () => {
+        const { usuals } = await api<{ usuals: { restaurantName: string; times: number }[] }>('/api/usuals');
+        if (usuals[0]?.times >= 2) setUsual(usuals[0].restaurantName);
+        // Pick up live updates again for an order that is still on its way.
+        const { orders } = await api<{ orders: { id: string; status: string }[] }>('/api/orders');
+        if (orders[0] && !['DELIVERED', 'CANCELLED'].includes(orders[0].status)) follow(orders[0].id);
+      })
+      .catch(() => {});
     return () => stream.current?.close();
+    // Runs once: follow only uses refs and state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -73,7 +84,9 @@ export default function Order() {
     stream.current = source;
     source.onmessage = (m) => {
       const o = JSON.parse(m.data);
-      add('trace', `Order update: ${o.status.replaceAll('_', ' ').toLowerCase()}`);
+      const update = `Order #${id.slice(0, 4)}: ${o.status.replaceAll('_', ' ').toLowerCase()}`;
+      // The stream reconnects every minute and repeats the current status, so add each one once.
+      setLines((all) => (all.some((l) => l.text === update) ? all : [...all, { kind: 'trace', text: update }]));
       if (o.status === 'DELIVERED' || o.status === 'CANCELLED') source.close();
     };
   }
@@ -140,6 +153,7 @@ export default function Order() {
             <div className="in">
               <h1>What are you craving?</h1>
               <div className="row" style={{ marginTop: 24 }}>
+                {usual && <button className="b" onClick={() => send('My usual')}>Your usual from {usual}?</button>}
                 {['Something spicy under ₹300', 'Kuch meetha', 'A light lunch'].map((s) => (
                   <button key={s} className="b g" onClick={() => send(s)}>{s}</button>
                 ))}

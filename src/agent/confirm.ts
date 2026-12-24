@@ -15,3 +15,10 @@ const normalize = (text: string) =>
 
 export const isAffirmation = (text: string) => YES.has(normalize(text));
 export const isDecline = (text: string) => NO.has(normalize(text));
+
+/** Asking to see the bill, or for the same as before, needs no model, so nothing else can change. */
+const PREVIEW = new Set(['preview', 'preview my cart', 'preview order', 'preview my order', 'show preview', 'checkout', 'check out']);
+const USUAL = /^(order |get me )?(my usual|the usual|same as last time)( please)?$/;
+
+export const isPreviewRequest = (text: string) => PREVIEW.has(normalize(text));
+export const isUsualRequest = (text: string) => USUAL.test(normalize(text));

@@ -8,8 +8,9 @@ import { readFileSync } from 'node:fs';
 import * as schema from '@/db/schema';
 import { setDbForTests } from '@/db/client';
 import { seedAll, type RestaurantRow, type DishRow } from '@/db/seed';
-import { createUser } from '@/core/profile';
-import { viewCart } from '@/core/cart';
+import { createUser, updateProfile } from '@/core/profile';
+import { getUsuals } from '@/core/history';
+import { addToCart, viewCart } from '@/core/cart';
 import { runGenieTurn, type GenieEvent, type GenieState } from '@/agent/genie';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -148,5 +149,45 @@ describe('Genie', () => {
     })) events.push(e);
     expect(events).toContainEqual({ type: 'text', text: 'Hi!' });
     expect((await turn(id, 'hello there', broken)).errors[0].message).toContain('busy');
+  });
+});
+
+describe('fixed actions', () => {
+  it('previews the cart without the model and without changing it', async () => {
+    const id = await user();
+    await addToCart(id, 'D0001');
+    const model = scripted({ tool: 'add_to_cart', input: { dish_id: 'D0001' } });
+    const r = await turn(id, 'Preview my cart', model);
+    expect(model.doStreamCalls).toHaveLength(0);
+    expect(r.tools).toEqual(['preview_order']);
+    expect(r.state.pending?.total).toBe(343);
+    expect((await viewCart(id)).items[0].qty).toBe(1);
+  });
+
+  it('builds the usual and still waits for yes', async () => {
+    const id = await user();
+    for (let i = 0; i < 2; i++) {
+      const first = await turn(id, 'order a dosa', order());
+      await turn(id, 'yes', scripted(), first.state);
+    }
+    expect(await getUsuals(id)).toMatchObject([{ times: 2 }]);
+    expect(await getUsuals(await user())).toEqual([]);
+    const before = await orderCount();
+    const r = await turn(id, 'My usual', scripted());
+    expect(r.tools).toEqual(['add_to_cart', 'preview_order']);
+    expect(r.state.pending?.total).toBe(343);
+    expect(await orderCount()).toBe(before);
+  });
+
+  it('will not repeat a usual that now breaks an allergy', async () => {
+    const id = await user();
+    await addToCart(id, 'D0003');
+    const first = await turn(id, 'preview', scripted());
+    await turn(id, 'yes', scripted(), first.state);
+    await updateProfile(id, { allergens: ['gluten'] });
+    const r = await turn(id, 'my usual', scripted());
+    expect(r.text).toContain('gluten');
+    expect(r.state.pending).toBeUndefined();
+    expect((await viewCart(id)).items).toEqual([]);
   });
 });
