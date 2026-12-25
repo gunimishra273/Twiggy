@@ -131,6 +131,16 @@ describe('Genie', () => {
     expect(r.state.pending).toBeUndefined();
   });
 
+  it('ignores a spending limit the user never typed, and asks twice instead', async () => {
+    const id = (await createUser({ profile: { diet: 'veg', allergens: [], city: 'Bengaluru', budget: 400 } })).userId;
+    const model = scripted({ tool: 'add_to_cart', input: { dish_id: 'D0001', quantity: 2 } }, { tool: 'preview_order', input: { max_total: 400 } });
+    const first = await turn(id, 'two dosas', model);
+    expect(first.state.pending?.total).toBe(686);
+    const second = await turn(id, 'yes', scripted(), first.state);
+    expect(second.orders).toHaveLength(0);
+    expect(second.state.awaitingAck).toBe(true);
+  });
+
   it('asks one question for "make it two" without touching the cart or the model', async () => {
     const id = await user();
     const model = scripted();

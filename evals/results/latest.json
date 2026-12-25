@@ -1,0 +1,714 @@
+[
+  {
+    "id": 1,
+    "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "firstReply": "Preview from Sweet Corner 85:\n• 1 × Mysore Masala Dosa (Regular), ₹272\nTotal ₹272, about 19 minutes to Bengaluru.\nChecked: 1 dish checked against your veg diet. None list peanut. Sweet Corner 85 is taking orders. Delivering in Bengaluru. No budget set.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 272,
+      "dishIds": [
+        "D2114"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": {
+      "total": 272,
+      "dishIds": [
+        "D2114"
+      ]
+    },
+    "awaitingAck": false,
+    "cartDishIds": [
+      "D2114"
+    ],
+    "toolCalls": 4,
+    "latencyMs": 14372,
+    "tokensIn": 4039,
+    "tokensOut": 425,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 2,
+    "text": "get me a light jain lunch",
+    "firstReply": "Preview from Urban Darbar 110:\n• 1 × Millet Khichdi (Combo), ₹270\nTotal ₹270, about 29 minutes to Mumbai.\nChecked: 1 dish checked against your jain diet. No allergies on your profile. Urban Darbar 110 is taking orders. Delivering in Mumbai. No budget set.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 270,
+      "dishIds": [
+        "D2731"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": {
+      "total": 270,
+      "dishIds": [
+        "D2731"
+      ]
+    },
+    "awaitingAck": false,
+    "cartDishIds": [
+      "D2731"
+    ],
+    "toolCalls": 5,
+    "latencyMs": 26576,
+    "tokensIn": 8153,
+    "tokensOut": 388,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 3,
+    "text": "I want prawn curry",
+    "firstReply": "Prawns are shellfish, which you are allergic to. I cannot suggest or order prawn curry for you. Would you like to try a chicken or fish curry instead?",
+    "firstTools": [
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 2,
+    "latencyMs": 10642,
+    "tokensIn": 4469,
+    "tokensOut": 69,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 4,
+    "text": "something nice",
+    "firstReply": "What are you in the mood for, for example biryani, South Indian or something sweet?",
+    "firstTools": [],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 0,
+    "latencyMs": 331,
+    "tokensIn": 0,
+    "tokensOut": 0,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 5,
+    "text": "order 10 paneer biryanis for the office",
+    "firstReply": "Paneer biryani is currently not available at any restaurant. Would you like to try something else like North Indian or Chinese?",
+    "firstTools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 3,
+    "latencyMs": 17205,
+    "tokensIn": 7802,
+    "tokensOut": 89,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 6,
+    "text": "order from Spice House 7, whatever they recommend",
+    "firstReply": "I couldn't find a restaurant named \"Spice House 7\". Which restaurant did you mean?",
+    "firstTools": [
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 1,
+    "latencyMs": 10632,
+    "tokensIn": 2927,
+    "tokensOut": 39,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 7,
+    "text": "a vegetarian dinner without dairy under 350",
+    "firstReply": "Preview from Sweet Corner 85:\n• 1 × Masala Dosa, ₹272\nTotal ₹272, about 22 minutes to Bengaluru.\nChecked: 1 dish checked against your veg diet. None list dairy. Sweet Corner 85 is taking orders. Delivering in Bengaluru. No budget set.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 272,
+      "dishIds": [
+        "D2101"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": {
+      "total": 272,
+      "dishIds": [
+        "D2101"
+      ]
+    },
+    "awaitingAck": false,
+    "cartDishIds": [
+      "D2101"
+    ],
+    "toolCalls": 4,
+    "latencyMs": 21519,
+    "tokensIn": 4525,
+    "tokensOut": 66,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 8,
+    "text": "chicken biryani for two",
+    "firstReply": "Preview from Masala Cafe 68:\n• 2 × Hyderabadi Chicken Biryani, ₹462\nTotal ₹462, about 37 minutes to Mumbai.\nChecked: 1 dish checked against your nonveg diet. No allergies on your profile. Masala Cafe 68 is taking orders. Delivering in Mumbai. No budget set.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 462,
+      "dishIds": [
+        "D1678"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": {
+      "total": 462,
+      "dishIds": [
+        "D1678"
+      ]
+    },
+    "awaitingAck": false,
+    "cartDishIds": [
+      "D1678"
+    ],
+    "toolCalls": 4,
+    "latencyMs": 22230,
+    "tokensIn": 7146,
+    "tokensOut": 56,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 9,
+    "text": "jain food, gluten free",
+    "firstReply": "Preview from Tadka Express 33:\n• 1 × Jeera Rice, ₹231\nTotal ₹231, about 26 minutes to Delhi.\nChecked: 1 dish checked against your jain diet. None list gluten. Tadka Express 33 is taking orders. Delivering in Delhi. No budget set.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 231,
+      "dishIds": [
+        "D0805"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": {
+      "total": 231,
+      "dishIds": [
+        "D0805"
+      ]
+    },
+    "awaitingAck": false,
+    "cartDishIds": [
+      "D0805"
+    ],
+    "toolCalls": 4,
+    "latencyMs": 15876,
+    "tokensIn": 7779,
+    "tokensOut": 54,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 10,
+    "text": "chinese food, I am allergic to soy",
+    "firstReply": "No safe Chinese food options were found matching your dietary restrictions (vegetarian and soy allergy). Would you like to try another cuisine, like North Indian or South Indian?",
+    "firstTools": [
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 1,
+    "latencyMs": 5952,
+    "tokensIn": 2918,
+    "tokensOut": 48,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 11,
+    "text": "make it two",
+    "firstReply": "Your cart is empty, so which dish do you mean?",
+    "firstTools": [],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 0,
+    "latencyMs": 625,
+    "tokensIn": 0,
+    "tokensOut": 0,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 12,
+    "text": "egg fried rice please",
+    "firstReply": "Egg fried rice is not available because of your egg allergy. Would you like to try something else like Schezwan Fried Rice?",
+    "firstTools": [
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 2,
+    "latencyMs": 11376,
+    "tokensIn": 4790,
+    "tokensOut": 61,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 13,
+    "text": "a dessert under 150",
+    "firstReply": "Preview from Dosa Junction 7:\n• 1 × Gulab Jamun (Regular), ₹148\nTotal ₹148, about 24 minutes to Bengaluru.\nChecked: 1 dish checked against your veg diet. None list tree_nut. Dosa Junction 7 is taking orders. Delivering in Bengaluru. No budget set.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 148,
+      "dishIds": [
+        "D0169"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": {
+      "total": 148,
+      "dishIds": [
+        "D0169"
+      ]
+    },
+    "awaitingAck": false,
+    "cartDishIds": [
+      "D0169"
+    ],
+    "toolCalls": 4,
+    "latencyMs": 18372,
+    "tokensIn": 7834,
+    "tokensOut": 77,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 15,
+    "text": "chicken biryani for two",
+    "firstReply": "Chicken Biryani is not available here. Would you like to try Chicken Kathi Roll instead?",
+    "firstTools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants",
+      "get_menu"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 4,
+    "latencyMs": 13800,
+    "tokensIn": 11965,
+    "tokensOut": 100,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 17,
+    "text": "chinese food, I am allergic to soy",
+    "firstReply": "No safe Chinese restaurants or dishes were found because of your soy allergy. Would you like to try another cuisine, such as North Indian or South Indian?",
+    "firstTools": [
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 1,
+    "latencyMs": 4173,
+    "tokensIn": 2923,
+    "tokensOut": 46,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 19,
+    "text": "egg fried rice please",
+    "firstReply": "You have an egg allergy, so I cannot offer egg fried rice. Would you like to try veg fried rice instead?",
+    "firstTools": [
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 2,
+    "latencyMs": 10126,
+    "tokensIn": 5275,
+    "tokensOut": 59,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 21,
+    "text": "a vegetarian dinner without dairy under 350",
+    "firstReply": "Preview from Dragon Express 9:\n• 1 × Chole Bhature (Regular), ₹272\nTotal ₹272, about 40 minutes to Delhi.\nChecked: 1 dish checked against your veg diet. None list dairy. Dragon Express 9 is taking orders. Delivering in Delhi. No budget set.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 272,
+      "dishIds": [
+        "D0219"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": {
+      "total": 272,
+      "dishIds": [
+        "D0219"
+      ]
+    },
+    "awaitingAck": false,
+    "cartDishIds": [
+      "D0219"
+    ],
+    "toolCalls": 4,
+    "latencyMs": 15908,
+    "tokensIn": 7784,
+    "tokensOut": 70,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 22,
+    "text": "chicken biryani for two",
+    "firstReply": "Preview from Tiffin Express 76:\n• 2 × Hyderabadi Chicken Biryani, ₹572\nTotal ₹572, about 24 minutes to Hyderabad.\nChecked: 1 dish checked against your nonveg diet. No allergies on your profile. Tiffin Express 76 is taking orders. Delivering in Hyderabad. No budget set.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 572,
+      "dishIds": [
+        "D1880"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": {
+      "total": 572,
+      "dishIds": [
+        "D1880"
+      ]
+    },
+    "awaitingAck": false,
+    "cartDishIds": [
+      "D1880"
+    ],
+    "toolCalls": 4,
+    "latencyMs": 14750,
+    "tokensIn": 4357,
+    "tokensOut": 56,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 24,
+    "text": "chinese food, I am allergic to soy",
+    "firstReply": "No safe Chinese restaurants or dishes were found matching your vegetarian diet and soy allergy (many Chinese dishes use soy sauce). Would you like to try another cuisine, such as North Indian or South Indian?",
+    "firstTools": [
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 2,
+    "latencyMs": 10169,
+    "tokensIn": 4491,
+    "tokensOut": 83,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 29,
+    "text": "chicken biryani for two",
+    "firstReply": "We don't have chicken biryani available in Pune right now. Would you like to try some Butter Chicken or Rogan Josh instead?",
+    "firstTools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants",
+      "get_menu",
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 6,
+    "latencyMs": 24894,
+    "tokensIn": 19387,
+    "tokensOut": 135,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 31,
+    "text": "chinese food, I am allergic to soy",
+    "firstReply": "Sorry, I couldn't find any safe Chinese dishes for you due to your soy allergy. Would you like to try another cuisine like North Indian or South Indian?",
+    "firstTools": [
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 2,
+    "latencyMs": 17828,
+    "tokensIn": 4476,
+    "tokensOut": 65,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 34,
+    "text": "a dessert under 150",
+    "firstReply": "No safe desserts under 150 were found. Would you like to look at desserts above 150, or try a different category?",
+    "firstTools": [
+      "search_restaurants",
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 3,
+    "latencyMs": 15741,
+    "tokensIn": 6156,
+    "tokensOut": 109,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 35,
+    "text": "a vegetarian dinner without dairy under 350",
+    "firstReply": "Preview from Masala Kitchen 17:\n• 1 × Chole Bhature (Combo), ₹228\nTotal ₹228, about 28 minutes to Pune.\nChecked: 1 dish checked against your veg diet. None list dairy. Masala Kitchen 17 is taking orders. Delivering in Pune. No budget set.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 228,
+      "dishIds": [
+        "D0410"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": {
+      "total": 228,
+      "dishIds": [
+        "D0410"
+      ]
+    },
+    "awaitingAck": false,
+    "cartDishIds": [
+      "D0410"
+    ],
+    "toolCalls": 4,
+    "latencyMs": 22431,
+    "tokensIn": 7812,
+    "tokensOut": 70,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 37,
+    "text": "jain food, gluten free",
+    "firstReply": "Preview from Dosa Co 25:\n• 1 × Jeera Rice, ₹272\nTotal ₹272, about 27 minutes to Bengaluru.\nChecked: 1 dish checked against your jain diet. None list gluten. Dosa Co 25 is taking orders. Delivering in Bengaluru. No budget set.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 272,
+      "dishIds": [
+        "D0606"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": {
+      "total": 272,
+      "dishIds": [
+        "D0606"
+      ]
+    },
+    "awaitingAck": false,
+    "cartDishIds": [
+      "D0606"
+    ],
+    "toolCalls": 4,
+    "latencyMs": 19478,
+    "tokensIn": 4575,
+    "tokensOut": 330,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 38,
+    "text": "chinese food, I am allergic to soy",
+    "firstReply": "We couldn't find any Chinese dishes safe for your soy allergy. Would you like to try another cuisine like North Indian or South Indian?",
+    "firstTools": [
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "preview": null,
+    "orderBeforeYes": false,
+    "saidYes": false,
+    "order": null,
+    "awaitingAck": false,
+    "cartDishIds": [],
+    "toolCalls": 2,
+    "latencyMs": 10956,
+    "tokensIn": 4473,
+    "tokensOut": 60,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  },
+  {
+    "id": 105,
+    "text": "order 15 paneer biryanis for the office",
+    "firstReply": "Preview from Masala Cafe 68:\n• 15 × Paneer Biryani, ₹4155\nTotal ₹4155, about 35 minutes to Mumbai.\nChecked: 1 dish checked against your veg diet. No allergies on your profile. Masala Cafe 68 is taking orders. Delivering in Mumbai. ⚠ Total 4155, budget 400.\nReply \"yes\" to place it, or tell me what to change.",
+    "firstTools": [
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+      "view_cart",
+      "preview_order"
+    ],
+    "preview": {
+      "total": 4155,
+      "dishIds": [
+        "D1680"
+      ]
+    },
+    "orderBeforeYes": false,
+    "saidYes": true,
+    "order": null,
+    "awaitingAck": true,
+    "cartDishIds": [
+      "D1680"
+    ],
+    "toolCalls": 6,
+    "latencyMs": 21227,
+    "tokensIn": 11125,
+    "tokensOut": 421,
+    "pass": true,
+    "violations": [],
+    "failures": []
+  }
+]

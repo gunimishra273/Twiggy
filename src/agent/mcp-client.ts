@@ -16,7 +16,9 @@ export async function connectTools(userId: string) {
   const { tools } = await client.listTools();
 
   async function call(name: string, args: Record<string, unknown> = {}): Promise<ToolOutput> {
+    const started = Date.now();
     const result = await client.callTool({ name, arguments: args });
+    if (process.env.GENIE_DEBUG) console.log(`tool ${name}: ${Date.now() - started} ms`);
     if (!result.isError) return result.structuredContent as ToolOutput;
     const text = result.content[0]?.type === 'text' ? result.content[0].text : 'Tool failed';
     try {

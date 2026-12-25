@@ -8,7 +8,7 @@ function makeDb() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not set');
   // Use the Neon *pooled* connection string. Small max: each serverless instance holds few connections.
-  const pool = new Pool({ connectionString: url, max: 3, idleTimeoutMillis: 10_000 });
+  const pool = new Pool({ connectionString: url, max: 3, idleTimeoutMillis: 60_000 });
   return drizzle(pool, { schema });
 }
 

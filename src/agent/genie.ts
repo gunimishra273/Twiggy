@@ -166,7 +166,8 @@ export async function* runGenieTurn(args: {
 
     // 4. The model, with every tool except the one that spends money.
     const profile = await getProfile(userId);
-    const limit = spendingLimit(latest);
+    // The most recent limit the user actually typed. The profile budget is not one.
+    const limit = messages.filter((m) => m.role === 'user').map((m) => spendingLimit(m.content)).findLast((n) => n !== null) ?? null;
     const [usual] = await getUsuals(userId);
     const tools: ToolSet = Object.fromEntries(
       mcp.tools
@@ -179,8 +180,11 @@ export async function* runGenieTurn(args: {
             execute: async (input) => {
               const args = { ...(input as Record<string, unknown>) };
               // A limit stated in this message is enforced even if the model forgets it.
-              if (t.name === 'preview_order' && limit !== null) {
-                args.max_total = Math.min(limit, typeof args.max_total === 'number' ? args.max_total : limit);
+              if (t.name === 'preview_order') {
+                // Only the user can set a hard limit. A model-invented one (often the profile budget)
+                // would block the preview instead of asking for the second approval.
+                if (limit === null) delete args.max_total;
+                else args.max_total = limit;
               }
               return mcp.call(t.name, args);
             },
@@ -196,6 +200,8 @@ export async function* runGenieTurn(args: {
     let finished = false;
 
     for (const model of models) {
+      const started = Date.now();
+      const name = typeof model === 'string' ? model : model.modelId;
       try {
         const result = streamText({
           model,
@@ -207,8 +213,8 @@ export async function* runGenieTurn(args: {
             ({ steps }) =>
               steps.at(-1)?.toolResults.some((r) => r.toolName === 'preview_order' && !(r.output as ToolOutput).error) ?? false,
           ],
-          maxRetries: 1,
-          abortSignal: AbortSignal.timeout(45_000),
+          maxRetries: 0, // on a quota error, move to the next model at once
+          abortSignal: AbortSignal.timeout(25_000),
           providerOptions: { google: { thinkingConfig: { thinkingLevel: 'low' } } },
           onError: () => {}, // errors arrive in the stream below
         });
@@ -240,9 +246,10 @@ export async function* runGenieTurn(args: {
         const usage = await result.totalUsage;
         yield { type: 'usage', inputTokens: usage.inputTokens ?? 0, outputTokens: usage.outputTokens ?? 0 };
         finished = true;
+        if (process.env.GENIE_DEBUG) console.log(`model ${name}: ${Date.now() - started} ms including tools`);
         break;
       } catch (e) {
-        console.error('model failed:', e instanceof Error ? e.message : 'unknown error');
+        console.error(`model ${name} failed after ${Date.now() - started} ms:`, e instanceof Error ? e.message : 'unknown error');
         if (acted) break;
       }
     }
