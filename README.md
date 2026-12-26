@@ -41,8 +41,9 @@ The Inspector reports zero schema errors. Four tools show schema portability war
 | G1 Streaming with tool trace | Done |
 | G2 "Your usual" from past orders | Done |
 | G3 Live order updates in chat | Done |
-| Bonus: Hinglish | Model replies in the user's style; not covered by evals |
-| Bonus: voice | Speech input only, in browsers that support it |
+| Bonus: Hinglish | Working; tested by hand on the live app, not covered by evals |
+| Bonus: voice | Speech input, with spoken replies after using the mic (tested in Chrome) |
+| Bonus: time-of-day suggestions | Starter suggestions change with the hour |
 
 ## Run locally
 Node 22+, a Postgres database (Neon), a Google AI Studio key.
