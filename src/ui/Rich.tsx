@@ -4,7 +4,8 @@ const BULLET = /^\s*(?:[-*•]|\d+\.)\s+/;
 const inline = (text: string) =>
   text.replace(/^#+\s*/, '').split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part.replace(/\*\*/g, '')));
 
-export function Rich({ text }: { text: string }) {
+/** A list item with a price is a dish on offer: it becomes a button when `onPick` is given. */
+export function Rich({ text, onPick, disabled }: { text: string; onPick?: (item: string) => void; disabled?: boolean }) {
   const blocks: { list: boolean; lines: string[] }[] = [];
   for (const line of text.split('\n').filter((l) => l.trim())) {
     const list = BULLET.test(line);
@@ -14,7 +15,20 @@ export function Rich({ text }: { text: string }) {
   }
   return blocks.map((b, i) =>
     b.list ? (
-      <ul key={i}>{b.lines.map((l, j) => <li key={j}>{inline(l)}</li>)}</ul>
+      <ul key={i}>
+        {b.lines.map((l, j) =>
+          onPick && l.includes('₹') ? (
+            <li key={j} className="pick">
+              <button disabled={disabled} onClick={() => onPick(l.replace(/\*\*/g, ''))}>
+                <span>{inline(l)}</span>
+                <span className="add">Add</span>
+              </button>
+            </li>
+          ) : (
+            <li key={j}>{inline(l)}</li>
+          ),
+        )}
+      </ul>
     ) : (
       <p key={i}>{inline(b.lines[0])}</p>
     ),

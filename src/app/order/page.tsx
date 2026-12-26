@@ -20,6 +20,13 @@ const EMPTY: Cart = { restaurant_name: null, items: [], subtotal: 0, warnings: [
 const SAVE = 'genie-chat';
 const WIDE = { width: '100%', justifyContent: 'center', color: '#fff' } as const;
 
+const toCart = (c: ApiCart): Cart => ({
+  restaurant_name: c.restaurantName,
+  subtotal: c.subtotal,
+  warnings: c.warnings,
+  items: c.items.map((i) => ({ name: i.name, qty: i.qty, line_total: i.lineTotal })),
+});
+
 const DOING: Record<string, string> = {
   search_restaurants: 'Searching restaurants', get_menu: 'Reading the menu', add_to_cart: 'Adding to your cart',
   update_cart_item: 'Changing your cart', clear_cart: 'Emptying your cart', preview_order: 'Checking your order', place_order: 'Placing your order',
@@ -36,7 +43,8 @@ export default function Order() {
   const [ack, setAck] = useState(false);
   const [ideas, setIdeas] = useState(['Something spicy under ₹300', 'Kuch meetha', 'A light lunch']);
   const spoken = useRef(false);
-  const state = useRef<{ pending?: unknown }>({});
+  const [listening, setListening] = useState(false);
+  const state = useRef<{ pending?: unknown; seen?: { id: string; name: string; price: number; restaurant: string }[] }>({});
   const stream = useRef<EventSource | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
@@ -44,7 +52,7 @@ export default function Order() {
   useEffect(() => {
     const restore = async () => {
       const c = await api<ApiCart>('/api/cart');
-      setCart({ restaurant_name: c.restaurantName, subtotal: c.subtotal, warnings: c.warnings, items: c.items.map((i) => ({ name: i.name, qty: i.qty, line_total: i.lineTotal })) });
+      setCart(toCart(c));
       const saved = sessionStorage.getItem(SAVE);
       if (saved) {
         const s = JSON.parse(saved);
@@ -110,14 +118,14 @@ export default function Order() {
     };
   }
 
-  async function send(message: string, confirm = false) {
+  async function send(message: string, confirm = false, shown = message) {
     if (!message.trim() || busy) return;
     setBusy(true);
     setText('');
     setPlaced(false);
     setPreview(null);
     setAck(false);
-    add('me', message);
+    add('me', shown);
     const byVoice = spoken.current;
     spoken.current = false;
     let reply = '';
@@ -162,16 +170,55 @@ export default function Order() {
     }
   }
 
+  /** A tapped choice is added by code, so it can't pick the wrong dish or use model quota. */
+  async function pick(item: string) {
+    if (busy) return;
+    const text = item.toLowerCase();
+    const matches = (state.current.seen ?? []).filter(
+      (d) => text.includes(d.name.split(' (')[0].toLowerCase()) && text.includes(`₹${d.price}`),
+    );
+    const dish = matches.find((d) => text.includes(d.restaurant.toLowerCase())) ?? (matches.length === 1 ? matches[0] : undefined);
+    if (!dish) return send(`Add this to my cart and show the preview: ${item}`);
+    setBusy(true);
+    try {
+      setCart(toCart(await api<ApiCart>('/api/cart', 'POST', { dishId: dish.id, qty: 1 })));
+    } catch (err) {
+      add('me', `I’ll take the ${dish.name}`);
+      add('say', (err as Error).message);
+      setBusy(false);
+      return;
+    }
+    await send('Preview my cart', false, `I’ll take the ${dish.name}`);
+  }
+
   function speak() {
     /* eslint-disable @typescript-eslint/no-explicit-any */
     const Recognition = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
-    if (!Recognition) return add('say', 'Voice input isn’t supported in this browser. Please type.');
+    if (!Recognition) return add('say', 'Voice input isn’t supported in this browser. Try Chrome, or type.');
     const r = new Recognition();
     r.lang = 'en-IN';
+    r.interimResults = true; // show the words while they are being spoken
+    let heard = false;
+    r.onstart = () => setListening(true);
     // The words go into the box first, so a misheard "yes" can't order anything.
     r.onresult = (e: any) => {
+      heard = true;
       spoken.current = true;
-      setText(e.results[0][0].transcript);
+      setText(Array.from(e.results as ArrayLike<any>, (x) => x[0].transcript).join(''));
+    };
+    r.onerror = (e: any) => {
+      heard = true;
+      const why: Record<string, string> = {
+        'not-allowed': 'The microphone is blocked. Allow it from the icon in the address bar.',
+        'audio-capture': 'No microphone was found. Check your input device.',
+        'no-speech': 'I didn’t hear anything. Tap Mic and try again.',
+        network: 'This browser couldn’t reach its speech service. Try Google Chrome.',
+      };
+      add('say', why[e.error] ?? `Voice input failed (${e.error}).`);
+    };
+    r.onend = () => {
+      setListening(false);
+      if (!heard) add('say', 'I didn’t catch that. Check your microphone and try again.');
     };
     r.start();
   }
@@ -229,15 +276,15 @@ export default function Order() {
                     </div>
                   );
                 }
-                return <div key={i} className="in bubble"><div className="who">Genie</div><Rich text={l.text} /></div>;
+                return <div key={i} className="in bubble"><div className="who">Genie</div><Rich text={l.text} onPick={pick} disabled={busy} /></div>;
               })}
               {busy && <div className="muted">Genie is on it…</div>}
               <div ref={end} />
             </div>
           )}
           <form className="row" style={{ flexWrap: 'nowrap' }} onSubmit={(e) => { e.preventDefault(); send(text); }}>
-            <input className="field" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Type, or tap the mic…" aria-label="Message Genie" />
-            <button type="button" className="b g" onClick={speak} aria-label="Speak your order">Mic</button>
+            <input className="field" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder={listening ? 'Speak now…' : 'Type, or tap the mic…'} aria-label="Message Genie" />
+            <button type="button" className="b g" onClick={speak} disabled={listening} aria-label="Speak your order">{listening ? 'Listening…' : 'Mic'}</button>
             <button className="b" disabled={busy}>Send</button>
           </form>
           {lines.length > 0 && (

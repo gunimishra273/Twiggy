@@ -35,17 +35,18 @@ export default function Profile() {
       <Nav on="/profile" />
       <main className="wrap profile">
         <section>
-          {me && <Questions initial={me} action="Save changes" onDone={({ diet, allergens, city, budget }) => save({ diet, allergens, city, budget })} />}
+          {me && <Questions initial={me} action="Save changes" onDone={({ diet, allergens, city, budget }) => save({ diet, allergens, city, budget })}
+            below={(
+              <form className="card side" style={{ transform: 'none' }} onSubmit={(e) => { e.preventDefault(); save({ addressText: new FormData(e.currentTarget).get('address') }); }}>
+                <h2>Delivery address</h2>
+                <input className="field" name="address" defaultValue={me.addressText} aria-label="Delivery address" placeholder="Delivery address" />
+                <button className="b g">Save address</button>
+              </form>
+            )} />}
           <p role="status">{note}</p>
         </section>
         <aside className="side">
-          {me && (
-            <form className="card side" onSubmit={(e) => { e.preventDefault(); save({ addressText: new FormData(e.currentTarget).get('address') }); }}>
-              <h2>Delivery address</h2>
-              <input className="field" name="address" defaultValue={me.addressText} aria-label="Delivery address" placeholder="Delivery address" />
-              <button className="b g">Save address</button>
-            </form>
-          )}
+          <button className="b logout" onClick={logout}>Log out</button>
           <div className="card side" style={{ transform: 'none' }}>
             <h2>Your own assistant</h2>
             <p className="muted" style={{ margin: 0 }}>Server address: <code>/mcp</code> on this site, with the same safety rules.</p>
@@ -65,7 +66,6 @@ export default function Profile() {
               ))}
             </div>
           </div>
-          <button className="b g" onClick={logout}>Log out</button>
         </aside>
       </main>
     </>

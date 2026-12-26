@@ -16,7 +16,7 @@ const nice = (a: string) => a.replace('_', ' ');
 const money = (b: number | null) => (b === null ? 'No limit' : `₹${b}`);
 
 /** One question at a time. Answered ones stay as cards that can be reopened. */
-export function Questions({ initial, action, onDone }: { initial?: Answers; action: string; onDone: (a: Answers) => void }) {
+export function Questions({ initial, action, onDone, below }: { initial?: Answers; action: string; onDone: (a: Answers) => void; below?: React.ReactNode }) {
   const [step, setStep] = useState(initial ? 4 : 0);
   const [a, setA] = useState<Answers>(initial ?? { diet: '', allergens: [], city: '', budget: 500 });
   const next = (patch: Partial<Answers>) => {
@@ -41,6 +41,7 @@ export function Questions({ initial, action, onDone }: { initial?: Answers; acti
             <span className="d" style={{ fontSize: 28 }}>{v}</span>
           </button>
         ))}
+        {below}
       </div>
       <div key={step} className="in">
         {step > 0 && <button className="back" onClick={() => setStep(step - 1)}>← Back</button>}
