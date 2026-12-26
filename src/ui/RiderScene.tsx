@@ -33,12 +33,12 @@ function Wheel({ x }: { x: number }) {
 export function RiderScene({ progress, moving }: { progress: number; moving: boolean }) {
   return (
     <svg viewBox="0 250 1440 560" width="100%" className={moving ? undefined : 'still'} role="img" aria-label="Delivery rider crossing the city">
-      <circle cx="1180" cy="360" r="62" fill="#ff9a3c" />
+      <circle cx="1180" cy="430" r="62" fill="#ff9a3c" />
       <City cls="far" seed={67} min={150} range={180} fill="#1e1433" lit="#8a6a52" base={700} />
       <City cls="mid" seed={53} min={60} range={140} fill="#120b1c" lit="#ffb347" base={712} />
       <rect y="706" width="1440" height="104" fill="#1a1216" />
       <g className="road">{Array.from({ length: 19 }, (_, i) => <rect key={i} x={i * 160} y="772" width="70" height="6" fill="#b9a58c" />)}</g>
-      <g className="ride" style={{ transform: `translate(${60 + progress * 920}px, 455px)` }}>
+      <g className="ride" style={{ transform: `translate(${190 + progress * 760}px, 455px)` }}>
         <g transform="scale(1.2)">
           <path d="M300 150 620 100V240Z" fill="#ffd58a" opacity=".13" />
           <g className="bob">

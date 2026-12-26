@@ -33,31 +33,40 @@ export default function Profile() {
   return (
     <>
       <Nav on="/profile" />
-      <main className="wrap">
-        {me && (
-          <>
-            <Questions initial={me} action="Save changes" onDone={({ diet, allergens, city, budget }) => save({ diet, allergens, city, budget })} />
-            <form className="row" style={{ marginTop: 32 }} onSubmit={(e) => { e.preventDefault(); save({ addressText: new FormData(e.currentTarget).get('address') }); }}>
+      <main className="wrap profile">
+        <section>
+          {me && <Questions initial={me} action="Save changes" onDone={({ diet, allergens, city, budget }) => save({ diet, allergens, city, budget })} />}
+          <p role="status">{note}</p>
+        </section>
+        <aside className="side">
+          {me && (
+            <form className="card side" onSubmit={(e) => { e.preventDefault(); save({ addressText: new FormData(e.currentTarget).get('address') }); }}>
+              <h2>Delivery address</h2>
               <input className="field" name="address" defaultValue={me.addressText} aria-label="Delivery address" placeholder="Delivery address" />
               <button className="b g">Save address</button>
             </form>
-          </>
-        )}
-        <p role="status">{note}</p>
-        <h2 style={{ marginTop: 40 }}>Order from your own assistant</h2>
-        <p className="muted">Server address: <code>/mcp</code> on this site. It follows the same safety rules.</p>
-        <div className="row">
-          <button className="b" onClick={() => api<{ token: string }>('/api/tokens', 'POST', { label: 'MCP client' }).then((r) => { setFresh(r.token); return loadTokens(); }).catch(fail)}>Create token</button>
-          {fresh && <button className="b g" onClick={() => navigator.clipboard.writeText(fresh)}>Copy token</button>}
-          <button className="b g" onClick={logout}>Log out</button>
-        </div>
-        {fresh && <p style={{ wordBreak: 'break-all' }}><code>{fresh}</code> (shown only once)</p>}
-        {tokens.map((t, i) => (
-          <div key={t.id} className="row" style={{ marginTop: 8 }}>
-            <span>{t.label} {tokens.length - i}</span>
-            <button className="b g" onClick={() => api('/api/tokens', 'DELETE', { id: t.id }).then(() => { setFresh(''); return loadTokens(); }).catch(fail)}>Revoke</button>
+          )}
+          <div className="card side" style={{ transform: 'none' }}>
+            <h2>Your own assistant</h2>
+            <p className="muted" style={{ margin: 0 }}>Server address: <code>/mcp</code> on this site, with the same safety rules.</p>
+            <button className="b" onClick={() => api<{ token: string }>('/api/tokens', 'POST', { label: 'MCP client' }).then((r) => { setFresh(r.token); return loadTokens(); }).catch(fail)}>Create token</button>
+            {fresh && (
+              <>
+                <code style={{ wordBreak: 'break-all' }}>{fresh}</code>
+                <button className="b g" onClick={() => navigator.clipboard.writeText(fresh)}>Copy (shown only once)</button>
+              </>
+            )}
+            <div style={{ maxHeight: 140, overflow: 'auto' }}>
+              {tokens.map((t, i) => (
+                <div key={t.id} className="row" style={{ justifyContent: 'space-between', marginTop: 6 }}>
+                  <span>{t.label} {tokens.length - i}</span>
+                  <button className="back" onClick={() => api('/api/tokens', 'DELETE', { id: t.id }).then(() => { setFresh(''); return loadTokens(); }).catch(fail)}>Revoke</button>
+                </div>
+              ))}
+            </div>
           </div>
-        ))}
+          <button className="b g" onClick={logout}>Log out</button>
+        </aside>
       </main>
     </>
   );

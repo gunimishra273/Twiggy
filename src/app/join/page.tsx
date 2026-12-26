@@ -24,7 +24,7 @@ export default function Join() {
 
   return (
     <main className="wrap">
-      <Link href="/">← Home</Link>
+      <Link className="back" href="/">← Home</Link>
       {/* Kept mounted so going back does not lose the answers. */}
       <div hidden={account} style={{ marginTop: 32 }}>
         <Questions action="Continue" onDone={(a) => { setAnswers(a); setAccount(true); }} />

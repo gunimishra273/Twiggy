@@ -36,14 +36,14 @@ export function Questions({ initial, action, onDone }: { initial?: Answers; acti
       <div className="stack">
         {done.map(([q, v], i) => (
           <button key={q} className="card in" onClick={() => setStep(i)}>
-            <span className="muted">{q}</span> <span style={{ float: 'right', color: 'var(--gold)' }}>Change</span>
+            <span className="muted">{q}</span> <span className="chip">Change</span>
             <br />
             <span className="d" style={{ fontSize: 28 }}>{v}</span>
           </button>
         ))}
       </div>
       <div key={step} className="in">
-        {step > 0 && <button className="b g" onClick={() => setStep(step - 1)}>← Back</button>}
+        {step > 0 && <button className="back" onClick={() => setStep(step - 1)}>← Back</button>}
         <h1 style={{ margin: '24px 0' }}>
           {['How do you eat?', 'Anything you can’t have?', 'Where are you?', 'Spend up to?', 'You’re set.'][step]}
         </h1>

@@ -3,12 +3,19 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { api, streamChat } from '@/ui/api';
 import { Nav } from '@/ui/Nav';
-import { Thali } from '@/ui/Thali';
+import { Rich } from '@/ui/Rich';
 
-type Line = { kind: 'me' | 'say' | 'trace'; text: string };
+type Line = { kind: 'me' | 'say' | 'trace' | 'status' | 'quote'; text: string; quote?: Preview };
 type Cart = { restaurant_name: string | null; items: { name: string; qty: number; line_total: number }[]; subtotal: number; warnings: string[] };
 type ApiCart = { restaurantName: string | null; items: { name: string; qty: number; lineTotal: number }[]; subtotal: number; warnings: string[] };
-type Preview = { total: number; safety_checks: { passed: boolean; detail: string }[] };
+type Preview = {
+  total: number;
+  restaurant_name?: string;
+  eta_minutes?: number;
+  items?: { qty: number; name: string; line_total: number }[];
+  deliver_to?: { city: string; address_text: string };
+  safety_checks: { passed: boolean; detail: string }[];
+};
 const EMPTY: Cart = { restaurant_name: null, items: [], subtotal: 0, warnings: [] };
 const SAVE = 'genie-chat';
 const WIDE = { width: '100%', justifyContent: 'center', color: '#fff' } as const;
@@ -26,6 +33,9 @@ export default function Order() {
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState('');
   const [usual, setUsual] = useState('');
+  const [ack, setAck] = useState(false);
+  const [ideas, setIdeas] = useState(['Something spicy under ₹300', 'Kuch meetha', 'A light lunch']);
+  const spoken = useRef(false);
   const state = useRef<{ pending?: unknown }>({});
   const stream = useRef<EventSource | null>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -57,6 +67,13 @@ export default function Order() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Suggestions follow the time of day.
+  useEffect(() => {
+    const hour = new Date().getHours();
+    const meal = hour < 11 ? 'A quick breakfast' : hour < 16 ? 'A light lunch' : hour < 19 ? 'A chai time snack' : hour < 23 ? 'Dinner under ₹350' : 'A late night dessert';
+    Promise.resolve().then(() => setIdeas([meal, 'Something spicy under ₹300', 'Kuch meetha']));
+  }, []);
+
   useEffect(() => {
     if (lines.length) sessionStorage.setItem(SAVE, JSON.stringify({ lines, preview, state: state.current }));
     end.current?.scrollIntoView({ block: 'nearest' });
@@ -65,6 +82,8 @@ export default function Order() {
   const add = (kind: Line['kind'], t: string) =>
     setLines((all) => {
       const last = all.at(-1);
+      // The server's written preview follows its card: keep it for the model's history, not on screen.
+      if (kind === 'say' && last?.kind === 'quote' && !last.text) return [...all.slice(0, -1), { ...last, text: t }];
       if (kind === 'say' && last?.kind === 'say') return [...all.slice(0, -1), { kind, text: last.text + t }];
       return [...all, { kind, text: t }];
     });
@@ -86,7 +105,7 @@ export default function Order() {
       const o = JSON.parse(m.data);
       const update = `Order #${id.slice(0, 4)}: ${o.status.replaceAll('_', ' ').toLowerCase()}`;
       // The stream reconnects every minute and repeats the current status, so add each one once.
-      setLines((all) => (all.some((l) => l.text === update) ? all : [...all, { kind: 'trace', text: update }]));
+      setLines((all) => (all.some((l) => l.text === update) ? all : [...all, { kind: 'status', text: update }]));
       if (o.status === 'DELIVERED' || o.status === 'CANCELLED') source.close();
     };
   }
@@ -97,19 +116,30 @@ export default function Order() {
     setText('');
     setPlaced(false);
     setPreview(null);
+    setAck(false);
     add('me', message);
+    const byVoice = spoken.current;
+    spoken.current = false;
+    let reply = '';
     const history = [...lines, { kind: 'me', text: message }]
-      .filter((l) => l.kind !== 'trace')
+      .filter((l) => l.kind !== 'trace' && l.kind !== 'status' && l.text)
       .slice(-20)
       .map((l) => ({ role: l.kind === 'me' ? 'user' : 'assistant', content: l.text.slice(0, 4000) }));
     try {
       await streamChat({ messages: history, state: state.current, confirm }, (e) => {
-        if (e.type === 'text') add('say', e.text as string);
+        if (e.type === 'text') {
+          add('say', e.text as string);
+          reply += e.text as string;
+        }
         if (e.type === 'error') add('say', e.message as string);
         if (e.type === 'tool') add('trace', DOING[e.name as string] ?? 'Working');
         if (e.type === 'tool_result' && !e.ok) add('trace', (e.output as { error: { message: string } }).error.message);
         if (e.type === 'cart') setCart(e.cart as Cart);
-        if (e.type === 'preview') setPreview(e.preview as Preview);
+        if (e.type === 'preview') {
+          const quote = e.preview as Preview;
+          setPreview(quote);
+          setLines((all) => [...all, { kind: 'quote', text: '', quote }]);
+        }
         if (e.type === 'order') {
           setPlaced(true);
           follow((e.order as { order_id: string }).order_id);
@@ -117,6 +147,7 @@ export default function Order() {
         if (e.type === 'state') {
           const next = e.state as { pending?: { total: number }; awaitingAck?: boolean };
           state.current = next;
+          setAck(Boolean(next.awaitingAck));
           // A second approval keeps the button on screen.
           if (next.awaitingAck && next.pending) setPreview({ total: next.pending.total, safety_checks: [] });
         }
@@ -125,6 +156,10 @@ export default function Order() {
       add('say', (err as Error).message);
     }
     setBusy(false);
+    // Spoken question, spoken answer.
+    if (byVoice && reply && window.speechSynthesis) {
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(reply.replace(/[*•]/g, '')));
+    }
   }
 
   function speak() {
@@ -133,7 +168,11 @@ export default function Order() {
     if (!Recognition) return add('say', 'Voice input isn’t supported in this browser. Please type.');
     const r = new Recognition();
     r.lang = 'en-IN';
-    r.onresult = (e: any) => setText(e.results[0][0].transcript);
+    // The words go into the box first, so a misheard "yes" can't order anything.
+    r.onresult = (e: any) => {
+      spoken.current = true;
+      setText(e.results[0][0].transcript);
+    };
     r.start();
   }
 
@@ -142,6 +181,15 @@ export default function Order() {
     setCart(EMPTY);
     setPreview(null);
     state.current = {};
+  }
+
+  // Consecutive tool steps share one row.
+  const rows: (Line | { kind: 'steps'; steps: string[] })[] = [];
+  for (const l of lines) {
+    const last = rows.at(-1);
+    if (l.kind !== 'trace') rows.push(l);
+    else if (last?.kind === 'steps') last.steps.push(l.text);
+    else rows.push({ kind: 'steps', steps: [l.text] });
   }
 
   return (
@@ -154,14 +202,35 @@ export default function Order() {
               <h1>What are you craving?</h1>
               <div className="row" style={{ marginTop: 24 }}>
                 {usual && <button className="b" onClick={() => send('My usual')}>Your usual from {usual}?</button>}
-                {['Something spicy under ₹300', 'Kuch meetha', 'A light lunch'].map((s) => (
+                {ideas.map((s) => (
                   <button key={s} className="b g" onClick={() => send(s)}>{s}</button>
                 ))}
               </div>
             </div>
           ) : (
             <div className="log" aria-live="polite">
-              {lines.map((l, i) => <div key={i} className={`in ${l.kind}`}>{l.text}</div>)}
+              {rows.map((l, i) => {
+                if (l.kind === 'steps') return <div key={i} className="steps-done in">{l.steps.map((s, j) => <span key={j}>✓ {s}</span>)}</div>;
+                if (l.kind === 'me') return <div key={i} className="in me">{l.text}</div>;
+                if (l.kind === 'status') return <div key={i} className="in status">{l.text}</div>;
+                if (l.kind === 'quote' && l.quote) {
+                  const q = l.quote;
+                  return (
+                    <div key={i} className="in quote">
+                      <header><span className="d">{q.restaurant_name}</span><span className="muted">about {q.eta_minutes} min</span></header>
+                      <div>
+                        {q.items?.map((it) => <span className="line" key={it.name + it.line_total}><span>{it.qty} × {it.name}</span><span>₹{it.line_total}</span></span>)}
+                        <span className="line d" style={{ fontSize: 24, marginTop: 8, color: 'var(--gold)' }}><span>Total</span><span>₹{q.total}</span></span>
+                        <p className="muted" style={{ margin: '6px 0 0', fontSize: 15 }}>
+                          To {q.deliver_to?.address_text || q.deliver_to?.city}. Say “yes” or press Place order.
+                          {l.text.match(/Note: .*/)?.[0] ? ` ${l.text.match(/Note: .*/)![0]}` : ''}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                }
+                return <div key={i} className="in bubble"><div className="who">Genie</div><Rich text={l.text} /></div>;
+              })}
               {busy && <div className="muted">Genie is on it…</div>}
               <div ref={end} />
             </div>
@@ -172,11 +241,15 @@ export default function Order() {
             <button className="b" disabled={busy}>Send</button>
           </form>
           {lines.length > 0 && (
-            <button className="b g" style={{ alignSelf: 'start' }} disabled={busy} onClick={reset}>← Start over</button>
+            <button className="back" style={{ alignSelf: 'start', color: 'inherit' }} disabled={busy} onClick={reset}>← Start over</button>
           )}
         </section>
 
-        <Thali names={cart.items.map((i) => i.name)} />
+        <picture className="bowlbox">
+          <source srcSet="/bowl-still.webp" media="(prefers-reduced-motion: reduce)" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/bowl.webp" width={640} height={490} alt="A stone bowl filling with food, then flames" />
+        </picture>
 
         {(cart.items.length > 0 || placed) && (
           <aside className="chit" key={preview ? 'preview' : 'cart'}>
@@ -194,12 +267,13 @@ export default function Order() {
             ) : (
               <>
                 <div className="line" style={{ fontSize: 22, fontWeight: 700 }}><span>Total</span><span>₹{preview?.total ?? cart.subtotal}</span></div>
+                {ack && <div className="ack">This is above your budget or ₹2000. Press Place order again to approve it.</div>}
                 {preview ? (
                   <button className="b" style={{ ...WIDE, background: 'var(--blue)' }} disabled={busy} onClick={() => send('yes', true)}>Place order</button>
                 ) : (
                   <button className="b" style={{ ...WIDE, background: 'var(--ink)' }} disabled={busy} onClick={() => send('Preview my cart')}>Preview order</button>
                 )}
-                <button onClick={empty} disabled={busy} style={{ background: 'none', border: 0, color: 'var(--ink)', textDecoration: 'underline', cursor: 'pointer', marginTop: 8 }}>Empty cart</button>
+                <button className="ghost" onClick={empty} disabled={busy}>Empty cart</button>
               </>
             )}
           </aside>
