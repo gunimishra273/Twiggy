@@ -32,3 +32,9 @@ h1{font-size:clamp(48px,7vw,96px)}.muted{color:var(--muted)}.row{display:flex;fl
 @media(max-width:1100px){.order,.steps{grid-template-columns:minmax(0,1fr)}.thali{max-width:320px}.log{max-height:none}}
 @media(max-width:700px){.wrap,.nav{padding-left:16px;padding-right:16px}.hero video{right:0;top:auto;bottom:0;height:55%}.hero .shade{background:linear-gradient(180deg,#120c24 45%,rgba(18,12,36,.1) 70%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Fit laptop screens at 100% zoom: size by height as well as width. */
+@media(min-width:1101px){
+  h1{font-size:clamp(40px,min(6vw,10vh),88px)}.hero h1{font-size:clamp(56px,min(10vw,17vh),150px)}.hero .copy{padding-top:5vh}
+  .thali{max-width:min(540px,62vh)}.log{max-height:46vh}.nav{padding-top:12px;padding-bottom:12px}.wrap{padding-top:8px;padding-bottom:16px}
+  .wrap svg[role=img]{max-height:46vh}
+}
