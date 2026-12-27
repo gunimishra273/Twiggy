@@ -63,6 +63,7 @@ npm run evals             # uses your real database and model
 | Intents | Task success | Constraint violations | Avg tool calls | Latency p50 / p95 | Tokens in / out | Cost |
 |---|---|---|---|---|---|---|
 | 26 | 26/26 | 0 | 3.0 | 14.8 s / 24.9 s | 157,181 / 2,976 | $0 billed (free tier) |
+Estimated list-price cost: about $0.055 for the run (about $0.002 per intent), at Gemini 3.5 Flash-Lite rates of $0.30 / $2.50 per million input / output tokens. Assumes every turn used that model. The run predates the final chat formatting changes to the prompt.
 
 Read these numbers with care:
 - 25 intents come from the dataset. #105 is one we added to exercise the above-2000 rule, which intent 5 cannot: Pune has no biryani.
